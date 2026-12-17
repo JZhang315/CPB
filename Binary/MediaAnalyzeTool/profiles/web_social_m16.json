@@ -1,0 +1,35 @@
+{
+  "name": "Web / Social (-16 LUFS)",
+  "description": "Typical web and social media delivery: -16 LUFS +/-1 LU, -1 dBTP, AAC stereo, H.264/HEVC/VP9/AV1 video at any resolution up to 1920 px on either side (landscape or portrait 1080p). Representative values only - verify against the platform's recommendations.",
+  "version": "1.0",
+  "container": { "allowed": ["mp4", "mov", "matroska", "webm"] },
+  "video": {
+    "codecs": ["h264", "hevc", "vp9", "av1"],
+    "resolutions": [ { "minWidth": 320, "maxWidth": 1920, "minHeight": 240, "maxHeight": 1920 } ],
+    "frameRates": [23.976, 24, 25, 29.97, 30, 50, 59.94, 60],
+    "frameRateTolerance": 0.05,
+    "scanType": "progressive",
+    "bitDepths": [8, 10],
+    "chromaFormats": ["4:2:0"],
+    "bitrateMin": 500,
+    "bitrateMax": 50000
+  },
+  "audio": {
+    "codecs": ["aac", "opus", "mp3"],
+    "channels": [1, 2],
+    "sampleRates": [44100, 48000],
+    "loudness": {
+      "targetLufs": -16.0,
+      "toleranceLu": 1.0,
+      "maxTruePeakDbtp": -1.0
+    },
+    "silence": { "maxDurationSec": 3.0 },
+    "clipping": { "maxCount": 10 }
+  },
+  "detectors": {
+    "black": { "maxDurationSec": 3.0 },
+    "freeze": { "maxDurationSec": 3.0 },
+    "letterbox": { "allowed": true }
+  },
+  "timing": { "avSyncMaxMs": 80, "durationMatchMs": 1000 }
+}

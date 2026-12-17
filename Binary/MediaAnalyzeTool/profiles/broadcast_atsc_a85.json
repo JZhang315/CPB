@@ -1,0 +1,38 @@
+{
+  "name": "Broadcast HD (ATSC A/85)",
+  "description": "Typical North American HD broadcast delivery requirements with ATSC A/85 loudness (-24 LKFS +/-2 LU, -2 dBTP), 29.97/59.94 fps, AC-3 audio. Representative values only - verify against the actual delivery specification of the network/station.",
+  "version": "1.0",
+  "container": { "allowed": ["mpegts", "mxf", "mov", "mp4"] },
+  "video": {
+    "codecs": ["h264", "hevc", "mpeg2video"],
+    "resolutions": [ { "width": 1920, "height": 1080 }, { "width": 1280, "height": 720 } ],
+    "frameRates": [23.976, 29.97, 59.94],
+    "frameRateTolerance": 0.01,
+    "scanType": "any",
+    "bitDepths": [8, 10],
+    "chromaFormats": ["4:2:0", "4:2:2"],
+    "bitrateMin": 2000,
+    "bitrateMax": 80000,
+    "durationMin": 1
+  },
+  "audio": {
+    "codecs": ["ac3", "eac3", "pcm_s16le", "pcm_s24le"],
+    "channels": [2, 6],
+    "sampleRates": [48000],
+    "bitrateMin": 96,
+    "loudness": {
+      "targetLufs": -24.0,
+      "toleranceLu": 2.0,
+      "maxTruePeakDbtp": -2.0
+    },
+    "silence": { "maxDurationSec": 2.0, "startMaxSec": 1.0, "endMaxSec": 1.0 },
+    "clipping": { "maxCount": 0 }
+  },
+  "detectors": {
+    "black": { "maxDurationSec": 2.0, "startMaxSec": 1.0, "endMaxSec": 1.0 },
+    "freeze": { "maxDurationSec": 2.0 },
+    "levels": { "maxIllegalFraction": 0.01 },
+    "letterbox": { "allowed": true }
+  },
+  "timing": { "avSyncMaxMs": 45, "durationMatchMs": 500 }
+}
