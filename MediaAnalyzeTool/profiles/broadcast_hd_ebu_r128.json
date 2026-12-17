@@ -1,0 +1,39 @@
+{
+  "name": "Broadcast HD (EBU R128)",
+  "description": "Typical European HD broadcast delivery requirements with EBU R128 loudness (-23 LUFS +/-1 LU, -1 dBTP, LRA <= 20 LU). Representative values only - verify against the actual delivery specification of the broadcaster.",
+  "version": "1.0",
+  "container": { "allowed": ["mpegts", "mxf", "mov", "mp4"] },
+  "video": {
+    "codecs": ["h264", "hevc", "mpeg2video"],
+    "resolutions": [ { "width": 1920, "height": 1080 }, { "width": 1280, "height": 720 } ],
+    "frameRates": [25, 50],
+    "frameRateTolerance": 0.01,
+    "scanType": "any",
+    "bitDepths": [8, 10],
+    "chromaFormats": ["4:2:0", "4:2:2"],
+    "bitrateMin": 2000,
+    "bitrateMax": 80000,
+    "durationMin": 1
+  },
+  "audio": {
+    "codecs": ["aac", "ac3", "eac3", "mp2", "pcm_s16le", "pcm_s24le"],
+    "channels": [2, 6],
+    "sampleRates": [48000],
+    "bitrateMin": 96,
+    "loudness": {
+      "targetLufs": -23.0,
+      "toleranceLu": 1.0,
+      "maxTruePeakDbtp": -1.0,
+      "maxLra": 20.0
+    },
+    "silence": { "maxDurationSec": 2.0, "startMaxSec": 1.0, "endMaxSec": 1.0 },
+    "clipping": { "maxCount": 0 }
+  },
+  "detectors": {
+    "black": { "maxDurationSec": 2.0, "startMaxSec": 1.0, "endMaxSec": 1.0, "lumaThreshold": 0.10 },
+    "freeze": { "maxDurationSec": 2.0 },
+    "levels": { "maxIllegalFraction": 0.01 },
+    "letterbox": { "allowed": true }
+  },
+  "timing": { "avSyncMaxMs": 40, "durationMatchMs": 500 }
+}

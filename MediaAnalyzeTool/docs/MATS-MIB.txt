@@ -1,0 +1,234 @@
+MATS-MIB DEFINITIONS ::= BEGIN
+
+-- MediaAnalyzeTool (MATS) monitoring MIB
+--
+-- IMPORTANT: the enterprise number 53535 used below is a PLACEHOLDER. It is NOT a registered
+-- IANA Private Enterprise Number (PEN). Replace "enterprises 53535" with your organisation's own
+-- PEN before deploying, and set the same base OID in the MATS monitor configuration
+-- ("snmp": { "enterpriseOid": "1.3.6.1.4.1.<yourPEN>.1" }). The object layout below the base is
+-- fixed; only the prefix changes.
+
+IMPORTS
+    MODULE-IDENTITY, OBJECT-TYPE, NOTIFICATION-TYPE, enterprises,
+    Integer32, Gauge32, TimeTicks
+        FROM SNMPv2-SMI
+    DisplayString
+        FROM SNMPv2-TC
+    MODULE-COMPLIANCE, OBJECT-GROUP, NOTIFICATION-GROUP
+        FROM SNMPv2-CONF;
+
+matsMIB MODULE-IDENTITY
+    LAST-UPDATED "202512060000Z"
+    ORGANIZATION "MediaAnalyzeTool project"
+    CONTACT-INFO "See the MediaAnalyzeTool documentation."
+    DESCRIPTION
+        "Objects and notifications emitted by the MediaAnalyzeTool (MATS) monitoring engine:
+         system status scalars (readable through the optional built-in SNMP agent) and the
+         alarm notifications matsAlarmRaised / matsAlarmCleared / matsHeartbeat / matsAlarmAcknowledged."
+    REVISION "202512060000Z"
+    DESCRIPTION "Initial version."
+    ::= { enterprises 53535 1 }          -- 1.3.6.1.4.1.53535.1  (PLACEHOLDER PEN, see above)
+
+matsObjects          OBJECT IDENTIFIER ::= { matsMIB 1 }
+matsNotifications    OBJECT IDENTIFIER ::= { matsMIB 2 }
+matsConformance      OBJECT IDENTIFIER ::= { matsMIB 3 }
+
+matsStatus           OBJECT IDENTIFIER ::= { matsObjects 1 }
+matsAlarmObjects     OBJECT IDENTIFIER ::= { matsObjects 2 }
+matsNotificationPrefix OBJECT IDENTIFIER ::= { matsNotifications 0 }
+
+-- ------------------------------------------------------------------ status scalars (agent)
+
+matsSystemStatus OBJECT-TYPE
+    SYNTAX      INTEGER { green(1), yellow(2), red(3), unknown(4) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Overall health derived from the active alarms: red when an alarm of severity error or
+         critical is active, yellow when only warning/info alarms are active, green otherwise,
+         unknown when no source has delivered data yet."
+    ::= { matsStatus 1 }
+
+matsActiveAlarmCount OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Number of currently active alarms."
+    ::= { matsStatus 2 }
+
+matsUptime OBJECT-TYPE
+    SYNTAX      TimeTicks
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Time since the monitoring engine was started, in hundredths of a second."
+    ::= { matsStatus 3 }
+
+matsVersion OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Software version string."
+    ::= { matsStatus 4 }
+
+matsInputBitrate OBJECT-TYPE
+    SYNTAX      Gauge32
+    UNITS       "kbit/s"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Aggregate input bitrate in kbit/s. Placeholder scalar: it is filled by the application
+         through SnmpAgent::setValue and reads 0 when not provided."
+    ::= { matsStatus 5 }
+
+matsSourceCount OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Number of monitored sources (configured plus dynamically discovered)."
+    ::= { matsStatus 6 }
+
+matsName OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Configured name of this monitoring instance."
+    ::= { matsStatus 7 }
+
+-- ------------------------------------------------------------------ alarm objects (notification payload)
+
+matsAlarmId OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "Unique id of the alarm instance within this engine run."
+    ::= { matsAlarmObjects 1 }
+
+matsAlarmCode OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Machine readable alarm code, e.g. TS_sync_loss, CC_error, video_black, audio_silence,
+         input_loss. Codes follow the MATS event codes (ETR 290 names, detector names)."
+    ::= { matsAlarmObjects 2 }
+
+matsAlarmSeverity OBJECT-TYPE
+    SYNTAX      INTEGER { info(1), warning(2), error(3), critical(4), cleared(5) }
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "Severity of the alarm; cleared(5) is used in matsAlarmCleared notifications."
+    ::= { matsAlarmObjects 3 }
+
+matsAlarmSource OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "Source (input id / URL / file name) the alarm refers to. Per-PID alarms append '#<pid>'."
+    ::= { matsAlarmObjects 4 }
+
+matsAlarmMessage OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "Human readable description."
+    ::= { matsAlarmObjects 5 }
+
+matsAlarmTimestamp OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "Raise or clear time as ISO 8601 UTC string (YYYY-MM-DDThh:mm:ss.mmmZ)."
+    ::= { matsAlarmObjects 6 }
+
+matsAlarmPid OBJECT-TYPE
+    SYNTAX      Integer32 (-1..8191)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "Transport stream PID the alarm refers to, -1 when not PID specific."
+    ::= { matsAlarmObjects 7 }
+
+matsAlarmService OBJECT-TYPE
+    SYNTAX      Integer32 (-1..65535)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "Service id / program number the alarm refers to, -1 when not applicable."
+    ::= { matsAlarmObjects 8 }
+
+matsAlarmCount OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "Number of times the condition was reported while the alarm was pending/active."
+    ::= { matsAlarmObjects 9 }
+
+matsAlarmState OBJECT-TYPE
+    SYNTAX      INTEGER { active(1), cleared(2) }
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "State of the alarm at the time of the notification."
+    ::= { matsAlarmObjects 10 }
+
+-- ------------------------------------------------------------------ notifications
+
+matsAlarmRaised NOTIFICATION-TYPE
+    OBJECTS { matsAlarmId, matsAlarmCode, matsAlarmSeverity, matsAlarmSource, matsAlarmMessage,
+              matsAlarmTimestamp, matsAlarmPid, matsAlarmService, matsAlarmCount, matsAlarmState }
+    STATUS  current
+    DESCRIPTION "An alarm became active (after debounce)."
+    ::= { matsNotificationPrefix 1 }
+
+matsAlarmCleared NOTIFICATION-TYPE
+    OBJECTS { matsAlarmId, matsAlarmCode, matsAlarmSeverity, matsAlarmSource, matsAlarmMessage,
+              matsAlarmTimestamp, matsAlarmPid, matsAlarmService, matsAlarmCount, matsAlarmState }
+    STATUS  current
+    DESCRIPTION "An active alarm was cleared (explicitly or by auto-clear)."
+    ::= { matsNotificationPrefix 2 }
+
+matsHeartbeat NOTIFICATION-TYPE
+    OBJECTS { matsSystemStatus, matsActiveAlarmCount, matsName }
+    STATUS  current
+    DESCRIPTION "Periodic keep-alive carrying the overall status (interval: snmp.heartbeatIntervalSec)."
+    ::= { matsNotificationPrefix 3 }
+
+matsAlarmAcknowledged NOTIFICATION-TYPE
+    OBJECTS { matsAlarmId, matsAlarmCode, matsAlarmSeverity, matsAlarmSource, matsAlarmMessage,
+              matsAlarmTimestamp, matsAlarmPid, matsAlarmService, matsAlarmCount, matsAlarmState }
+    STATUS  current
+    DESCRIPTION "An operator acknowledged an alarm."
+    ::= { matsNotificationPrefix 4 }
+
+-- ------------------------------------------------------------------ conformance
+
+matsGroups      OBJECT IDENTIFIER ::= { matsConformance 1 }
+matsCompliances OBJECT IDENTIFIER ::= { matsConformance 2 }
+
+matsStatusGroup OBJECT-GROUP
+    OBJECTS { matsSystemStatus, matsActiveAlarmCount, matsUptime, matsVersion, matsInputBitrate,
+              matsSourceCount, matsName }
+    STATUS  current
+    DESCRIPTION "Status scalars served by the built-in agent."
+    ::= { matsGroups 1 }
+
+matsAlarmObjectGroup OBJECT-GROUP
+    OBJECTS { matsAlarmId, matsAlarmCode, matsAlarmSeverity, matsAlarmSource, matsAlarmMessage,
+              matsAlarmTimestamp, matsAlarmPid, matsAlarmService, matsAlarmCount, matsAlarmState }
+    STATUS  current
+    DESCRIPTION "Objects carried in alarm notifications."
+    ::= { matsGroups 2 }
+
+matsNotificationGroup NOTIFICATION-GROUP
+    NOTIFICATIONS { matsAlarmRaised, matsAlarmCleared, matsHeartbeat, matsAlarmAcknowledged }
+    STATUS  current
+    DESCRIPTION "Notifications emitted by the MATS monitoring engine."
+    ::= { matsGroups 3 }
+
+matsBasicCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION "Compliance statement for MATS monitoring agents and trap senders."
+    MODULE  -- this module
+        MANDATORY-GROUPS { matsAlarmObjectGroup, matsNotificationGroup }
+        GROUP matsStatusGroup
+        DESCRIPTION "Required only when the built-in SNMP agent is enabled."
+    ::= { matsCompliances 1 }
+
+END

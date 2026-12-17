@@ -1,0 +1,12 @@
+build/
+build-*/
+out/
+testdata/
+*.user
+.vs/
+.vscode/
+.idea/
+CMakeUserPresets.json
+__pycache__/
+*.pyc
+*.log

@@ -1,0 +1,43 @@
+{
+  "name": "OTT Premium VOD HEVC UHD",
+  "description": "Typical premium UHD VOD mezzanine requirements: HEVC Main 10, 3840x2160 progressive, 10-bit 4:2:0, BT.2020 with PQ or HLG (BT.709 SDR also accepted), E-AC-3/AAC/AC-3 audio, wide loudness window -27..-18 LUFS, -2 dBTP. Representative values only - verify against the platform's delivery specification.",
+  "version": "1.0",
+  "container": { "allowed": ["mp4", "mov", "mxf"] },
+  "video": {
+    "codecs": ["hevc"],
+    "profiles": ["Main 10"],
+    "maxLevel": 5.2,
+    "resolutions": [ { "width": 3840, "height": 2160 } ],
+    "frameRates": [23.976, 24, 25, 29.97, 30, 50, 59.94, 60],
+    "frameRateTolerance": 0.01,
+    "scanType": "progressive",
+    "bitDepths": [10],
+    "chromaFormats": ["4:2:0"],
+    "bitrateMin": 8000,
+    "bitrateMax": 120000,
+    "colorPrimaries": [9, 1],
+    "colorTransfer": [16, 18, 14, 1],
+    "colorMatrix": [9, 10, 1],
+    "durationMin": 1
+  },
+  "audio": {
+    "codecs": ["eac3", "aac", "ac3"],
+    "channels": [2, 6, 8],
+    "sampleRates": [48000],
+    "bitrateMin": 96,
+    "loudness": {
+      "targetLufs": -22.5,
+      "toleranceLu": 4.5,
+      "maxTruePeakDbtp": -2.0
+    },
+    "silence": { "maxDurationSec": 3.0, "startMaxSec": 1.0, "endMaxSec": 2.0 },
+    "clipping": { "maxCount": 0 }
+  },
+  "detectors": {
+    "black": { "maxDurationSec": 3.0, "startMaxSec": 1.0, "endMaxSec": 2.0 },
+    "freeze": { "maxDurationSec": 3.0 },
+    "levels": { "maxIllegalFraction": 0.02 },
+    "letterbox": { "allowed": true }
+  },
+  "timing": { "avSyncMaxMs": 40, "durationMatchMs": 1000 }
+}

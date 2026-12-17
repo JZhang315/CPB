@@ -1,0 +1,46 @@
+mats_add_library(mats_ts
+  SOURCES
+    src/TsPacket.cpp
+    src/Section.cpp
+    src/Descriptor.cpp
+    src/DescriptorDvb.cpp
+    src/DescriptorMpeg.cpp
+    src/DescriptorAtsc.cpp
+    src/StreamTypes.cpp
+    src/Tables.cpp
+    src/Psip.cpp
+    src/Scte35.cpp
+    src/Pes.cpp
+    src/Model.cpp
+    src/Etr290.cpp
+    src/T2mi.cpp
+    src/Ps.cpp
+    src/StreamFormat.cpp
+    src/StreamIndex.cpp
+    src/TimingSeries.cpp
+    src/PsiRepository.cpp
+    src/TsAnalyzer.cpp
+    src/Teletext.cpp
+    src/DvbSubtitle.cpp
+    src/Epg.cpp
+  PUBLIC_DEPS mats::mats_core
+)
+
+mats_add_test(mats_ts_tests
+  SOURCES
+    tests/ts_packet_tests.cpp
+    tests/section_tests.cpp
+    tests/descriptor_tests.cpp
+    tests/scte35_tests.cpp
+    tests/pes_tests.cpp
+    tests/t2mi_tests.cpp
+    tests/ps_tests.cpp
+    tests/format_tests.cpp
+    tests/analyzer_tests.cpp
+    tests/etr290_tests.cpp
+    tests/index_tests.cpp
+    tests/timing_series_tests.cpp
+    tests/teletext_tests.cpp
+    tests/dvbsub_tests.cpp
+    tests/epg_tests.cpp
+  DEPS mats::mats_ts)

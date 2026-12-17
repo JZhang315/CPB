@@ -1,0 +1,41 @@
+{
+  "name": "MATS example headend",
+  "inputs": [
+    {
+      "id": "mcast1",
+      "name": "Studio multicast",
+      "url": "udp://239.1.1.1:1234",
+      "tuning": "239.1.1.1:1234",
+      "type": "UDP",
+      "heartbeatSec": 5,
+      "options": { "ifaddr": "", "timeout": 1000, "buffer": 4194304, "fifo": 0 }
+    },
+    {
+      "id": "loop1",
+      "name": "Playout loop (file)",
+      "url": "../../../testdata/ts_multi.ts",
+      "tuning": "ts_multi.ts (looped)",
+      "type": "File",
+      "heartbeatSec": 5,
+      "options": { "loop": true, "pcr": true }
+    }
+  ],
+  "analysis": {
+    "disable": [],
+    "thresholds": { "pcrMaxIntervalMs": 40, "patMaxIntervalMs": 500, "pmtMaxIntervalMs": 500 },
+    "requireDvbSi": false
+  },
+  "network": { "noDataTimeoutMs": 2000, "reconnect": true, "reconnectDelayMs": 1000, "reconnectMaxDelayMs": 30000 },
+  "rules": "default",
+  "snmp": {
+    "enabled": false,
+    "targets": [ { "host": "127.0.0.1", "port": 162, "community": "public", "version": 2 } ],
+    "heartbeatIntervalSec": 60
+  },
+  "heartbeats": [
+    { "key": "loop1:1", "timeoutSec": 5, "alarmCode": "service_loss", "source": "loop1", "message": "MATS Service One carries no data" }
+  ],
+  "reports": { "statusFile": "", "intervalSec": 5, "eventLogCsv": "", "maxEventHistory": 10000 },
+  "http": { "enabled": true, "port": 8080, "bindAddress": "127.0.0.1" },
+  "dashboard": { "enabled": true, "bindAddress": "127.0.0.1", "port": 1570, "siteName": "Example site", "loudnessTarget": -23.0 }
+}

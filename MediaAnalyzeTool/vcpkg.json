@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "mediaanalyzetool",
+  "version-string": "0.1.0",
+  "description": "Professional media / DVB analysis and monitoring suite",
+  "dependencies": [
+    { "name": "ffmpeg", "default-features": false,
+      "features": ["avcodec", "avformat", "avfilter", "swscale", "swresample", "zlib", "openssl", "dav1d", "aom", "x264", "x265", "opus", "mp3lame", "srt"] },
+    { "name": "qtbase", "default-features": false, "features": ["widgets", "gui", "network", "concurrent", "opengl", "png", "jpeg"] },
+    "qtsvg",
+    "libsrt",
+    "gtest",
+    "openssl",
+    "zlib"
+  ],
+  "features": {
+    "vmaf": { "description": "VMAF metric", "dependencies": ["libvmaf"] }
+  },
+  "builtin-baseline": "a7b6122f6b6504d16d96117336a0562693579933"
+}

@@ -1,0 +1,41 @@
+{
+  "name": "OTT VOD H.264 1080p",
+  "description": "Typical OTT/VOD mezzanine requirements: H.264 High profile up to level 4.2, 1920x1080 progressive, 23.976-60 fps, 8-bit 4:2:0, AAC 48 kHz stereo, loudness -24 LUFS +/-2 LU (covers -23/-24 LUFS targets), -1 dBTP. Representative values only - verify against the platform's delivery specification.",
+  "version": "1.0",
+  "container": { "allowed": ["mp4", "mov"] },
+  "video": {
+    "codecs": ["h264"],
+    "profiles": ["High"],
+    "maxLevel": 4.2,
+    "resolutions": [ { "width": 1920, "height": 1080 } ],
+    "frameRates": [23.976, 24, 25, 29.97, 30, 50, 59.94, 60],
+    "frameRateTolerance": 0.01,
+    "scanType": "progressive",
+    "bitDepths": [8],
+    "chromaFormats": ["4:2:0"],
+    "bitrateMin": 1500,
+    "bitrateMax": 40000,
+    "maxGop": 250,
+    "durationMin": 1
+  },
+  "audio": {
+    "codecs": ["aac"],
+    "channels": [2],
+    "sampleRates": [48000],
+    "bitrateMin": 96,
+    "loudness": {
+      "targetLufs": -24.0,
+      "toleranceLu": 2.0,
+      "maxTruePeakDbtp": -1.0
+    },
+    "silence": { "maxDurationSec": 3.0, "startMaxSec": 1.0, "endMaxSec": 2.0 },
+    "clipping": { "maxCount": 0 }
+  },
+  "detectors": {
+    "black": { "maxDurationSec": 3.0, "startMaxSec": 1.0, "endMaxSec": 2.0 },
+    "freeze": { "maxDurationSec": 3.0 },
+    "levels": { "maxIllegalFraction": 0.02 },
+    "letterbox": { "allowed": true }
+  },
+  "timing": { "avSyncMaxMs": 40, "durationMatchMs": 1000 }
+}

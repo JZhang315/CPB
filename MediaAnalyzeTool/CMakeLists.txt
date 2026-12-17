@@ -1,0 +1,108 @@
+cmake_minimum_required(VERSION 3.21)
+project(MediaAnalyzeTool VERSION 0.1.0 LANGUAGES C CXX)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+option(MATS_BUILD_GUI   "Build the Qt GUI application"        ON)
+option(MATS_BUILD_CLI   "Build the command line tools"        ON)
+option(MATS_BUILD_TESTS "Build unit tests"                    ON)
+option(MATS_WITH_FFMPEG "Enable FFmpeg based decoding"        ON)
+option(MATS_WITH_SRT    "Enable SRT input (libsrt)"           ON)
+option(MATS_WITH_VMAF   "Enable VMAF via libvmaf"             ON)
+option(MATS_WITH_NDI    "Enable NDI input (needs NDI SDK)"    OFF)
+option(MATS_WARNINGS_AS_ERRORS "Treat warnings as errors"     OFF)
+
+include(MatsCompilerFlags)
+
+# ---------------------------------------------------------------- dependencies
+find_package(Threads REQUIRED)
+
+if(MATS_WITH_FFMPEG)
+  find_package(FFmpeg COMPONENTS avcodec avformat avutil swscale swresample OPTIONAL_COMPONENTS avfilter)
+  if(NOT FFmpeg_FOUND)
+    message(WARNING "FFmpeg not found - decoding features disabled (MATS_WITH_FFMPEG=OFF)")
+    set(MATS_WITH_FFMPEG OFF)
+  endif()
+endif()
+
+if(MATS_WITH_SRT)
+  find_package(PkgConfig QUIET)
+  if(PkgConfig_FOUND)
+    pkg_check_modules(SRT QUIET IMPORTED_TARGET srt)
+  endif()
+  if(NOT SRT_FOUND)
+    find_path(SRT_INCLUDE_DIR srt/srt.h)
+    find_library(SRT_LIBRARY NAMES srt libsrt)
+    if(SRT_INCLUDE_DIR AND SRT_LIBRARY)
+      add_library(PkgConfig::SRT UNKNOWN IMPORTED)
+      set_target_properties(PkgConfig::SRT PROPERTIES IMPORTED_LOCATION "${SRT_LIBRARY}"
+                            INTERFACE_INCLUDE_DIRECTORIES "${SRT_INCLUDE_DIR}")
+      set(SRT_FOUND TRUE)
+    endif()
+  endif()
+  if(NOT SRT_FOUND)
+    message(WARNING "libsrt not found - SRT input disabled (MATS_WITH_SRT=OFF)")
+    set(MATS_WITH_SRT OFF)
+  endif()
+endif()
+
+if(MATS_WITH_VMAF)
+  find_package(PkgConfig QUIET)
+  if(PkgConfig_FOUND)
+    pkg_check_modules(VMAF QUIET IMPORTED_TARGET libvmaf)
+  endif()
+  if(NOT VMAF_FOUND)
+    message(STATUS "libvmaf not found - VMAF metric unavailable (MATS_WITH_VMAF=OFF)")
+    set(MATS_WITH_VMAF OFF)
+  endif()
+endif()
+
+if(MATS_BUILD_TESTS)
+  enable_testing()
+  find_package(GTest QUIET)
+  if(NOT GTest_FOUND)
+    message(WARNING "GoogleTest not found - unit tests disabled")
+    set(MATS_BUILD_TESTS OFF)
+  endif()
+endif()
+
+# ---------------------------------------------------------------- libraries
+add_subdirectory(libs/mats_core)
+foreach(_lib mats_ts mats_codec mats_media mats_quality mats_yuv mats_qc mats_monitor mats_net mats_container mats_st2110)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/libs/${_lib}/CMakeLists.txt")
+    add_subdirectory("libs/${_lib}")
+  endif()
+endforeach()
+
+# ---------------------------------------------------------------- applications
+if(MATS_BUILD_CLI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/apps/cli/CMakeLists.txt")
+  add_subdirectory(apps/cli)
+endif()
+if(MATS_BUILD_GUI AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/apps/gui/CMakeLists.txt")
+  add_subdirectory(apps/gui)
+endif()
+
+# ---------------------------------------------------------------- tests
+if(MATS_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")
+  add_subdirectory(tests)
+endif()
+
+# ---------------------------------------------------------------- summary
+message(STATUS "MATS configuration:")
+message(STATUS "  GUI:     ${MATS_BUILD_GUI}")
+message(STATUS "  CLI:     ${MATS_BUILD_CLI}")
+message(STATUS "  Tests:   ${MATS_BUILD_TESTS}")
+message(STATUS "  FFmpeg:  ${MATS_WITH_FFMPEG}")
+message(STATUS "  SRT:     ${MATS_WITH_SRT}")
+message(STATUS "  VMAF:    ${MATS_WITH_VMAF}")
+message(STATUS "  NDI:     ${MATS_WITH_NDI}")

@@ -1,0 +1,36 @@
+#pragma once
+
+#include <QColor>
+#include <QString>
+
+namespace theme {
+
+// Palette (dark, matches the "English Tutor" desktop style)
+inline const QColor windowBg{0x15, 0x17, 0x1c};
+inline const QColor sidebarBg{0x1a, 0x1d, 0x22};
+inline const QColor cardBg{0x1c, 0x1f, 0x25};
+inline const QColor cardBorder{0x2c, 0x30, 0x37};
+inline const QColor gridLine{0x2a, 0x2e, 0x35};
+inline const QColor selectedBg{0x25, 0x2b, 0x35};
+inline const QColor textPrimary{0xe6, 0xe9, 0xee};
+inline const QColor textSecondary{0x9a, 0xa3, 0xaf};
+inline const QColor textMuted{0x6b, 0x73, 0x7d};
+inline const QColor green{0x6c, 0xc2, 0x4a};
+inline const QColor blue{0x4a, 0x80, 0xd8};
+inline const QColor blueFill{0x2e, 0x47, 0x75};
+inline const QColor yellow{0xe3, 0xc1, 0x4b};
+inline const QColor orange{0xe8, 0x8a, 0x3c};
+inline const QColor red{0xe5, 0x53, 0x4b};
+inline const QColor purple{0xa3, 0x7c, 0xe8};
+inline const QColor teal{0x3f, 0xb9, 0xb0};
+
+// Frame type colours
+inline const QColor frameI{0xe5, 0x6b, 0x4b};
+inline const QColor frameP{0x4a, 0x80, 0xd8};
+inline const QColor frameB{0x6c, 0xc2, 0x4a};
+inline const QColor frameOther{0x9a, 0xa3, 0xaf};
+
+QString styleSheet();
+QColor frameColor(char picType);
+
+} // namespace theme
